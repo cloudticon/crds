@@ -24,9 +24,18 @@ httpRoute({
 });
 ```
 
+The `gateway-api/v1.7.1` import works once the owner has pushed the tag `gateway-api/v1.7.1` (see
+[Tags](#tags)); until then ct cannot resolve it.
+
 Pin it with `ct lock` as any other import. The generated modules import the runtime from
-`github.com/cloudticon/k8s@v1.36.1`, the oldest `cloudticon/k8s` that registers schemas; `ct lock`
-unifies it with the `cloudticon/k8s` version your package uses (the highest one wins).
+`github.com/cloudticon/k8s@v1.36.1`, the oldest `cloudticon/k8s` that registers schemas. A project
+loads one version of `cloudticon/k8s`, and `ct lock` unifies only tags (the highest semver tag
+wins): a branch and a tag are never unified. So to lock a package that imports a project from this
+repository, the package must import `cloudticon/k8s` at a tag that registers schemas, `v1.36.1` or
+later. A package that imports `github.com/cloudticon/k8s@master` gets `version-conflict` from
+`ct lock` as soon as it adds an import from this repository; switch it to such a tag first. These
+`cloudticon/k8s` tags are being prepared and published by the owner; check that the tag you pick
+exists.
 
 ## Layout
 
