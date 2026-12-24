@@ -4,7 +4,7 @@
 # Prerequisites: ct (with `ct gen crd`) and jq on PATH.
 set -euo pipefail
 
-K8S_IMPORT="github.com/cloudticon/k8s@v1.36.1"
+K8S_IMPORT="github.com/cloudticon/k8s@v1.36.2"
 
 if [[ $# -ne 1 ]]; then
   echo "usage: $0 <project>" >&2
