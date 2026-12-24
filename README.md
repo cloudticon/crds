@@ -9,12 +9,12 @@ value outside an enum in a custom resource the same way they do for built-in kin
 
 | Project | Upstream | Version | Import |
 | --- | --- | --- | --- |
-| [`gateway-api`](gateway-api/) | [Gateway API](https://gateway-api.sigs.k8s.io/), standard channel | v1.7.1 | `github.com/cloudticon/crds/gateway-api@v1.7.1` |
+| [`gateway-api`](gateway-api/) | [Gateway API](https://gateway-api.sigs.k8s.io/), standard channel | v1.7.1 | `github.com/cloudticon/crds/gateway-api@v1.7.1+k8s.1` |
 
 ## Using a project
 
 ```ts
-import { gateway, httpRoute } from "github.com/cloudticon/crds/gateway-api@v1.7.1";
+import { gateway, httpRoute } from "github.com/cloudticon/crds/gateway-api@v1.7.1+k8s.1";
 
 httpRoute({
   name: "app",
@@ -24,18 +24,14 @@ httpRoute({
 });
 ```
 
-The `gateway-api/v1.7.1` import works once the owner has pushed the tag `gateway-api/v1.7.1` (see
-[Tags](#tags)); until then ct cannot resolve it.
-
 Pin it with `ct lock` as any other import. The generated modules import the runtime from
-`github.com/cloudticon/k8s@v1.36.1`, the oldest `cloudticon/k8s` that registers schemas. A project
-loads one version of `cloudticon/k8s`, and `ct lock` unifies only tags (the highest semver tag
-wins): a branch and a tag are never unified. So to lock a package that imports a project from this
-repository, the package must import `cloudticon/k8s` at a tag that registers schemas, `v1.36.1` or
-later. A package that imports `github.com/cloudticon/k8s@master` gets `version-conflict` from
-`ct lock` as soon as it adds an import from this repository; switch it to such a tag first. These
-`cloudticon/k8s` tags are being prepared and published by the owner; check that the tag you pick
-exists.
+`github.com/cloudticon/k8s@v1.36.2`. A project loads one version of `cloudticon/k8s`: without
+`ct.lock`, import that same version in your package. `ct lock` unifies only tags (the highest semver
+tag wins), never a branch and a tag. So to lock a package that imports a project from this
+repository, the package must import `cloudticon/k8s` at a tag that registers schemas, which
+`v1.36.1` and later tags do. A package that imports `github.com/cloudticon/k8s@master` gets
+`version-conflict` from `ct lock` as soon as it adds an import from this repository; switch it to
+such a tag first.
 
 ## Layout
 
@@ -50,8 +46,11 @@ scripts/regen.sh <project>            regenerates <project>/ from projects.json 
 ## Tags
 
 Each project is released on its own, tagged `<project>/<upstream version>`, for example
-`gateway-api/v1.7.1`. ct resolves `github.com/cloudticon/crds/<project>@<upstream version>` to that
-tag and that directory.
+`gateway-api/v1.7.1`. Releasing the same upstream version again on a newer `cloudticon/k8s` adds the
+suffix `+k8s.<n>`, counting from 1: `gateway-api/v1.7.1+k8s.1`. A published tag is never moved.
+
+ct resolves `github.com/cloudticon/crds/<project>@<version>` to the tag `<project>/<version>` and the
+`<project>` directory, where `<version>` is the upstream version with its suffix, if any.
 
 ## Adding or updating a project
 
@@ -69,6 +68,10 @@ Prerequisites: `ct` (a version with `ct gen crd`) and `jq` on `PATH`.
    older versions only the kinds the preferred one lacks.
 4. Update `<project>/README.md` and the table above, commit, and ask the owner to tag
    `<project>/<upstream version>`.
+
+To move a project to a newer `cloudticon/k8s` without changing its upstream version, change
+`K8S_IMPORT` in `scripts/regen.sh`, run step 2, update the imports in both READMEs and ask the owner
+to tag `<project>/<upstream version>+k8s.<n>`.
 
 Never edit a generated file by hand. If the generated code is wrong, fix `ct gen crd` in
 `cloudticon/ct` and regenerate.
